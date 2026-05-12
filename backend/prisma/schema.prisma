@@ -1,0 +1,135 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String           @id @default(cuid())
+  email           String           @unique
+  passwordHash    String
+  createdAt       DateTime         @default(now())
+  preferences     UserPreferences?
+  chores          Chore[]
+  events          Event[]
+  scheduledChores ScheduledChore[]
+  scheduledEvents ScheduledEvent[]
+  timeBlocks      TimeBlock[]
+  timerSessions   TimerSession[]
+}
+
+model UserPreferences {
+  id                   String  @id @default(cuid())
+  userId               String  @unique
+  user                 User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workStartMinute      Int     @default(540)
+  workEndMinute        Int     @default(1080)
+  breakDurationMinutes Int     @default(10)
+  breakAfterMinutes    Int     @default(60)
+  funTimeEnabled       Boolean @default(true)
+  funTimeMinutes       Int     @default(30)
+  energyProfile        String  @default("morning_high")
+}
+
+model Chore {
+  id               String           @id @default(cuid())
+  userId           String
+  user             User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name             String
+  estimatedMinutes Int
+  category         String           @default("General")
+  energyLevel      String           @default("medium")
+  colorTag         String           @default("#6366f1")
+  notes            String?
+  rrule            String?
+  nextDueDate      DateTime?
+  isArchived       Boolean          @default(false)
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  scheduledChores  ScheduledChore[]
+}
+
+model Event {
+  id              String           @id @default(cuid())
+  userId          String
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name            String
+  durationMinutes Int
+  startMinute     Int?
+  category        String           @default("Personal")
+  colorTag        String           @default("#10b981")
+  notes           String?
+  rrule           String?
+  nextOccurrence  DateTime?
+  isArchived      Boolean          @default(false)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  scheduledEvents ScheduledEvent[]
+}
+
+model ScheduledChore {
+  id            String         @id @default(cuid())
+  userId        String
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  choreId       String
+  chore         Chore          @relation(fields: [choreId], references: [id], onDelete: Cascade)
+  date          String
+  startMinute   Int
+  endMinute     Int
+  status        String         @default("pending")
+  actualMinutes Int?
+  completedAt   DateTime?
+  createdAt     DateTime       @default(now())
+  timerSessions TimerSession[]
+
+  @@unique([userId, choreId, date])
+  @@index([userId, date])
+}
+
+model ScheduledEvent {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  eventId     String
+  event       Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  date        String
+  startMinute Int
+  endMinute   Int
+  status      String    @default("pending")
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@unique([userId, eventId, date])
+  @@index([userId, date])
+}
+
+model TimeBlock {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date        String
+  startMinute Int
+  endMinute   Int
+  label       String   @default("Blocked")
+  blockType   String   @default("unavailable")
+  icalUid     String?
+  createdAt   DateTime @default(now())
+
+  @@index([userId, date])
+}
+
+model TimerSession {
+  id               String         @id @default(cuid())
+  userId           String
+  user             User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  scheduledChoreId String
+  scheduledChore   ScheduledChore @relation(fields: [scheduledChoreId], references: [id], onDelete: Cascade)
+  startedAt        DateTime
+  stoppedAt        DateTime?
+  elapsedSeconds   Int            @default(0)
+
+  @@index([scheduledChoreId])
+}

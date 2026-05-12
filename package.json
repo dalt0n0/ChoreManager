@@ -1,0 +1,13 @@
+{
+  "name": "chore-manager",
+  "private": true,
+  "workspaces": ["backend", "frontend"],
+  "scripts": {
+    "dev": "npm run dev --workspace=backend & npm run dev --workspace=frontend",
+    "setup": "npm install && npm run db:migrate && npm run db:seed",
+    "db:migrate": "npm run prisma:migrate --workspace=backend",
+    "db:seed": "npm run prisma:seed --workspace=backend",
+    "db:studio": "npm run prisma:studio --workspace=backend",
+    "test": "npm run test --workspace=backend"
+  }
+}
