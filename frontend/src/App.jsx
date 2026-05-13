@@ -6,12 +6,21 @@ import TodayPage from './pages/TodayPage';
 import LibraryPage from './pages/LibraryPage';
 import SchedulePage from './pages/SchedulePage';
 import MetricsPage from './pages/MetricsPage';
+import AdminPage from './pages/AdminPage';
 import LoginPage from './pages/LoginPage';
 
 function AuthGuard({ children }) {
   const { user, loading } = useAuth();
   if (loading) return <div className="flex items-center justify-center min-h-screen text-gray-500">Loading…</div>;
   if (!user) return <Navigate to="/login" replace />;
+  return children;
+}
+
+function AdminGuard({ children }) {
+  const { user, loading, isAdmin } = useAuth();
+  if (loading) return null;
+  if (!user) return <Navigate to="/login" replace />;
+  if (!isAdmin) return <Navigate to="/" replace />;
   return children;
 }
 
@@ -24,6 +33,7 @@ function AppRoutes() {
         <Route path="library" element={<LibraryPage />} />
         <Route path="schedule" element={<SchedulePage />} />
         <Route path="metrics" element={<MetricsPage />} />
+        <Route path="admin" element={<AdminGuard><AdminPage /></AdminGuard>} />
       </Route>
     </Routes>
   );

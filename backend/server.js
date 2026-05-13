@@ -7,6 +7,7 @@ const cors = require('cors');
 const morgan = require('morgan');
 
 const authRouter = require('./src/routes/auth');
+const adminRouter = require('./src/routes/admin');
 const preferencesRouter = require('./src/routes/preferences');
 const choresRouter = require('./src/routes/chores');
 const eventsRouter = require('./src/routes/events');
@@ -25,6 +26,7 @@ app.use(express.json());
 app.use(morgan('dev'));
 
 app.use('/api/auth', authRouter);
+app.use('/api/admin', adminRouter);
 app.use('/api/preferences', preferencesRouter);
 app.use('/api/chores', choresRouter);
 app.use('/api/events', eventsRouter);
